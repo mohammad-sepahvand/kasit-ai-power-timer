@@ -1,22 +1,75 @@
 # Kasit AI Power Timer
 
-A compact Persian-friendly Windows desktop power timer and local resource monitor by Kasit AI.
+A compact Windows desktop widget for scheduling shutdown or sleep and monitoring system resources.
 
-- **Duration** counts down from an entered number of hours and minutes; 01:00 is exactly one hour.
-- **Clock time** uses the Windows system clock and rejects a time that has already passed today.
-- Warns before shutdown/sleep, with cancel and a ten-minute postponement.
-- Displays resource usage using fresh Windows samples; stale readings do not trigger warnings.
-- Reviews open windows and only sends a normal close request after a selection and confirmation. It does not force-close apps.
-- A borderless, pinned widget with a safe demo mode. Battery limits are reminders, not hardware charge controls.
+[فارسی](#راهنمای-فارسی) · [English](#english-guide)
 
-## Demo and verification
+## راهنمای فارسی
 
-Run `Power-Demo.cmd` from the source folder using its Python virtual environment, or run `PowerTimer.exe --demo` from a build. Demo mode never requests a real shutdown, sleep, or application close. The short demo button runs a 15-second simulated countdown.
+**پاور تایمر** یک گجت دسکتاپ ویندوز برای زمان‌بندی خاموشی یا خواب و دیدن مصرف CPU، RAM، دیسک و GPU است. نسخهٔ ۱٫۱٫۱ با پایتون و Tkinter روی ویندوز ۱۱ آزمایش شده است.
 
-Run `PowerTimer.exe --release-check` for the packaged no-effect smoke test. The timer, rendering, and native minimize/hide recovery are checked without scheduling a real power action.
+### استفاده از تایمر
 
-## Build on Windows
+| حالت | رفتار |
+| --- | --- |
+| **مدت** | ساعت و دقیقه تا انجام کار؛ `۰۱:۰۰` یعنی دقیقاً یک ساعت از همین لحظه. تغییر ساعت ویندوز مدت را دوباره تفسیر نمی‌کند. |
+| **ساعت مقصد** | ساعت مشخصِ امروز بر اساس ساعت ویندوز. اگر ساعت گذشته باشد، برنامه آن را خودکار به فردا نمی‌برد. |
+| **لغو و تعویق** | پیش از انجام کار می‌توان تایمر را لغو کرد یا ۱۰ دقیقه عقب انداخت. اگر نزدیک موعد وقفه یا تغییر ساعت تشخیص داده شود، تایمر متوقف می‌شود. |
 
-Create `.venv` with Python including Tk; install the version of PyInstaller listed in `requirements-build.txt` and install Inno Setup 6. Run `Build-Power.ps1 -IsccPath "C:\path\to\ISCC.exe"`. Build artifacts go to `release\1.1.1`; output folders, virtual environments, installed data and local backups are excluded from source control.
+برای بستن یک برنامه، روی یکی از نشانگرهای مصرف دوبار کلیک کن، پنجرهٔ موردنظر را انتخاب کن و درخواست بستن عادی را تأیید کن. پاور برنامه‌ها را اجباری نمی‌بندد؛ اگر برنامه درخواست ذخیره نشان داد، از خود همان برنامه آن را انجام بده. هشدار باتری فقط یادآور است و شارژ را قطع نمی‌کند.
 
-No network calls or analytics are used by the app. No Store approval is implied.
+### اجرای محلی، تست و ساخت
+
+در پوشهٔ پروژه، با پایتون دارای Tk روی ویندوز:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -B main.py --demo
+.\.venv\Scripts\python.exe -B -m unittest -v test_power
+```
+
+دمو هیچ برنامه‌ای را نمی‌بندد و ویندوز را واقعاً خاموش نمی‌کند یا به خواب نمی‌برد. «نمایش ۱۵ث» یک شمارش معکوس کوتاهِ شبیه‌سازی‌شده است. برای اجرای عادی، `--demo` را حذف کن و پیش از فعال کردن تایمر کارت را ذخیره کن.
+
+برای ساخت فایل اجرایی و نصب‌کننده، [Inno Setup 6](https://www.innosetup.com/) را جداگانه نصب کن و مسیر `ISCC.exe` خودت را در دستور جایگزین کن:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\Build-Power.ps1 -IsccPath "C:\path\to\ISCC.exe"
+```
+
+خروجی‌ها در `release\1.1.1\` قرار می‌گیرند. اسکریپت پیش از ساخت نصب‌کننده، فایل اجرایی بسته‌بندی‌شده را در حالت بی‌اثر تست می‌کند. این مخزن سورس را منتشر می‌کند، نه نصب‌کنندهٔ بدون امضا. برنامه اطلاعات دستگاه را به اینترنت نمی‌فرستد و تأیید Microsoft Store ندارد.
+
+## English guide
+
+**Kasit AI Power Timer** is a Windows desktop widget for scheduling shutdown or sleep and monitoring CPU, RAM, disk, and GPU activity. Version 1.1.1 was built with Python and Tkinter and tested on Windows 11.
+
+### Using the timer
+
+| Mode | Behavior |
+| --- | --- |
+| **Duration** | A countdown in hours and minutes. Entering `01:00` means exactly one hour from now. The interval is not reinterpreted when the Windows clock changes. |
+| **Clock time** | A specific time today, using the Windows system clock. Past times are rejected rather than silently moved to tomorrow. |
+| **Cancel or snooze** | Before the action, cancel or postpone it by ten minutes. If a substantial interruption or clock change is detected near the deadline, the timer stops instead of acting immediately. |
+
+To close a program, double-click a resource gauge, choose a visible window, and confirm the normal close request. This is not a forced termination. If the selected program asks you to save, finish that step in the program itself. The battery threshold is a reminder, not a hardware charge limit.
+
+### Run, test, and build
+
+From the repository folder on Windows, with Python and Tk installed:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -B main.py --demo
+.\.venv\Scripts\python.exe -B -m unittest -v test_power
+```
+
+Demo mode never performs an actual shutdown, sleep, or application close. The 15-second button runs a simulated countdown. For normal use, remove `--demo` and save open work before arming a timer.
+
+To build the executable and installer, install [Inno Setup 6](https://www.innosetup.com/) separately and substitute the actual path to `ISCC.exe`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\Build-Power.ps1 -IsccPath "C:\path\to\ISCC.exe"
+```
+
+Artifacts are written to `release\1.1.1\`. The build script runs a no-effect smoke test on the packaged executable before compiling the installer. This repository publishes source, not an unsigned installer. The app does not send device data over the network and is not approved by the Microsoft Store.
